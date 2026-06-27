@@ -23,6 +23,7 @@ export function App() {
   // 白銀比ガイド (フォント座標の y 値)。silver=true は √2 由来。
   const guides = [
     { y: m.capHeight, color: '#d24b4b', label: 'cap height', silver: false },
+    { y: m.capWaist, color: '#8b5cf6', label: 'capWaist = cap·√2/(1+√2)', silver: true },
     { y: m.xHeight, color: '#2b6fe0', label: 'x-height = cap/√2', silver: true },
     { y: m.capSilverLow, color: '#e08a2b', label: 'capSilverLow = cap·(1−1/√2)', silver: true },
     { y: m.base, color: '#3a9d4e', label: 'baseline', silver: false },
@@ -197,7 +198,7 @@ export function App() {
       </section>
 
       <footer>
-        <p>骨格(skeleton)を weight で太らせて描画。現状 字形内部で √2 を使うのは A·B·G·J + 全体メトリクス。OTF 書き出しは次のステップ。</p>
+        <p>骨格(skeleton)を weight で太らせて描画。クロスバー・接合・ボウル分割を capWaist(≈0.586) にスナップし、字形内部にも √2 を適用済み。OTF 書き出しは次のステップ。</p>
       </footer>
     </div>
   )

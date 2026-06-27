@@ -21,6 +21,7 @@ export type Metrics = {
   capMid: number // cap の幾何中心
   capSilverHigh: number // baseline から cap/ratio (≈0.707·cap)
   capSilverLow: number // cap - cap/ratio (≈0.293·cap)
+  capWaist: number // cap·r/(1+r) (≈0.586·cap) クロスバー/ボウル分割の √2 アンカー
   xMid: number // x-height の幾何中心
   // 横アンカー
   drawnWidth: number
@@ -58,6 +59,7 @@ export function buildMetrics(p: FontParams): Metrics {
     capMid: cap / 2,
     capSilverHigh: cap / r,
     capSilverLow: cap - cap / r,
+    capWaist: (cap * r) / (1 + r),
     xMid: xHeight / 2,
     drawnWidth,
     advance,

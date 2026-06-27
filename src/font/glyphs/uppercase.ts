@@ -4,9 +4,6 @@ import { pen, ellipse } from '../pen'
 
 type Fn = (m: Metrics) => SubPath[]
 
-// 白銀比でボウルの上下を分割 (下を大きく): 下高さ = total * r/(1+r)
-const lowerSplit = (total: number, r: number) => (total * r) / (1 + r)
-
 const line = (x1: number, y1: number, x2: number, y2: number): SubPath =>
   pen().moveTo(x1, y1).lineTo(x2, y2).done()
 
@@ -25,7 +22,7 @@ export const uppercase: Record<string, Fn> = {
   },
 
   B: (m) => {
-    const waist = lowerSplit(m.capHeight, m.ratio) // 下ボウルを大きく
+    const waist = m.capWaist // = lowerSplit(cap, r): 下ボウルを大きく
     const rxU = m.drawnWidth * 0.82
     const rxL = m.drawnWidth * 0.92
     const upper = pen().arc(m.left, (m.capHeight + waist) / 2, rxU, (m.capHeight - waist) / 2, 90, -90).done()
@@ -45,25 +42,25 @@ export const uppercase: Record<string, Fn> = {
     line(m.left, m.base, m.left, m.capHeight),
     line(m.left, m.capHeight, m.right, m.capHeight),
     line(m.left, m.base, m.right, m.base),
-    line(m.left, m.capMid, m.col(0.82), m.capMid),
+    line(m.left, m.capWaist, m.col(0.82), m.capWaist),
   ],
 
   F: (m) => [
     line(m.left, m.base, m.left, m.capHeight),
     line(m.left, m.capHeight, m.right, m.capHeight),
-    line(m.left, m.capMid, m.col(0.82), m.capMid),
+    line(m.left, m.capWaist, m.col(0.82), m.capWaist),
   ],
 
   G: (m) => [
     pen().arc(m.center, m.capMid, m.drawnWidth / 2, m.capHeight / 2, 60, 300).done(),
-    line(m.center, m.capMid, m.right, m.capMid),
-    line(m.right, m.capMid, m.right, m.capSilverLow),
+    line(m.center, m.capWaist, m.right, m.capWaist),
+    line(m.right, m.capWaist, m.right, m.capSilverLow),
   ],
 
   H: (m) => [
     line(m.left, m.base, m.left, m.capHeight),
     line(m.right, m.base, m.right, m.capHeight),
-    line(m.left, m.capMid, m.right, m.capMid),
+    line(m.left, m.capWaist, m.right, m.capWaist),
   ],
 
   I: (m) => [
@@ -85,8 +82,8 @@ export const uppercase: Record<string, Fn> = {
 
   K: (m) => [
     line(m.left, m.base, m.left, m.capHeight),
-    line(m.left, m.capMid, m.right, m.capHeight),
-    line(m.left, m.capMid, m.right, m.base),
+    line(m.left, m.capWaist, m.right, m.capHeight),
+    line(m.left, m.capWaist, m.right, m.base),
   ],
 
   L: (m) => [
@@ -110,7 +107,7 @@ export const uppercase: Record<string, Fn> = {
   O: (m) => [ellipse(m.center, m.capMid, m.drawnWidth / 2, m.capHeight / 2)],
 
   P: (m) => {
-    const waist = m.capMid
+    const waist = m.capWaist
     return [
       line(m.left, m.base, m.left, m.capHeight),
       pen().arc(m.left, (m.capHeight + waist) / 2, m.drawnWidth * 0.92, (m.capHeight - waist) / 2, 90, -90).done(),
@@ -123,7 +120,7 @@ export const uppercase: Record<string, Fn> = {
   ],
 
   R: (m) => {
-    const waist = m.capMid
+    const waist = m.capWaist
     return [
       line(m.left, m.base, m.left, m.capHeight),
       pen().arc(m.left, (m.capHeight + waist) / 2, m.drawnWidth * 0.86, (m.capHeight - waist) / 2, 90, -90).done(),
@@ -173,9 +170,9 @@ export const uppercase: Record<string, Fn> = {
   X: (m) => [line(m.left, m.base, m.right, m.capHeight), line(m.left, m.capHeight, m.right, m.base)],
 
   Y: (m) => [
-    line(m.left, m.capHeight, m.center, m.capMid),
-    line(m.right, m.capHeight, m.center, m.capMid),
-    line(m.center, m.capMid, m.center, m.base),
+    line(m.left, m.capHeight, m.center, m.capWaist),
+    line(m.right, m.capHeight, m.center, m.capWaist),
+    line(m.center, m.capWaist, m.center, m.base),
   ],
 
   Z: (m) => [

@@ -19,6 +19,7 @@ const stroke = `fill="none" stroke="#1b2733" stroke-width="${m.weight}" stroke-l
 // √2 ガイド (実線=√2, 破線=参照)
 const guides = [
   { y: m.capHeight, color: '#d24b4b', dash: '10 8' },
+  { y: m.capWaist, color: '#8b5cf6', dash: '' },
   { y: m.xHeight, color: '#2b6fe0', dash: '' },
   { y: m.capSilverLow, color: '#e08a2b', dash: '' },
   { y: m.base, color: '#3a9d4e', dash: '10 8' },
