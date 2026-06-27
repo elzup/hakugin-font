@@ -60,7 +60,8 @@ export function App() {
   }
 
   return (
-    <div className="app">
+    <div className="layout">
+      <aside className="sidebar">
       <header>
         <h1>hakugin-font</h1>
         <p className="sub">白銀比 (1:√2) を字の構成に使うプロシージャル等幅フォント</p>
@@ -108,7 +109,9 @@ export function App() {
           <input type="text" value={text} onChange={(e) => setText(e.target.value)} />
         </label>
       </section>
+      </aside>
 
+      <main className="content">
       <section className="metrics">
         {([
           ['cap height', m.capHeight],
@@ -200,6 +203,7 @@ export function App() {
       <footer>
         <p>骨格(skeleton)を weight で太らせて描画。クロスバー・接合・ボウル分割を capWaist(≈0.586) にスナップし、字形内部にも √2 を適用済み。OTF 書き出しは次のステップ。</p>
       </footer>
+      </main>
     </div>
   )
 }
