@@ -22,9 +22,10 @@ export const digits: Record<string, Fn> = {
     line(m.left, m.base, m.right, m.base),
   ],
 
+  // 上下2ローブが中央(center,0.5cap)で接合、端点は左上/左下に巻き込む
   '3': (m) => [
-    pen().arc(m.left, m.row(0.75), m.drawnWidth * 0.9, m.row(0.25), 90, -90).done(),
-    pen().arc(m.left, m.row(0.25), m.drawnWidth * 0.9, m.row(0.25), 90, -90).done(),
+    pen().arc(m.center, m.row(0.73), m.drawnWidth * 0.42, m.row(0.23), 130, -90).done(),
+    pen().arc(m.center, m.row(0.27), m.drawnWidth * 0.42, m.row(0.23), 90, -130).done(),
   ],
 
   '4': (m) => [
@@ -32,15 +33,17 @@ export const digits: Record<string, Fn> = {
     line(m.col(0.72), m.capHeight, m.col(0.72), m.base),
   ],
 
+  // 肩(capWaist=√2)で折れ、下半分は左ステムに付くD型ボウル
   '5': (m) => [
     line(m.left, m.capHeight, m.right, m.capHeight),
-    line(m.left, m.capHeight, m.left, m.row(0.55)),
-    pen().arc(m.left, m.row(0.27), m.drawnWidth, m.row(0.27), 90, -90).done(),
+    line(m.left, m.capHeight, m.left, m.capWaist),
+    pen().arc(m.left, m.capWaist / 2, m.drawnWidth * 0.5, m.capWaist / 2, 90, -90).done(),
   ],
 
+  // ボウル + 尻尾(同 rx の大楕円弧で左端を共有 → 滑らかに接合)
   '6': (m) => [
     ellipse(m.center, m.row(0.27), m.drawnWidth * 0.42, m.row(0.27)),
-    pen().arc(m.center, m.capMid, m.drawnWidth / 2, m.capHeight / 2, 90, 180).done(),
+    pen().arc(m.center, m.row(0.27), m.drawnWidth * 0.42, m.row(0.73), 90, 180).done(),
   ],
 
   '7': (m) => [
@@ -48,9 +51,10 @@ export const digits: Record<string, Fn> = {
     line(m.right, m.capHeight, m.col(0.38), m.base),
   ],
 
+  // 上下リングが (center,0.5cap) で接する (重ならない)
   '8': (m) => [
-    ellipse(m.center, m.row(0.735), m.drawnWidth * 0.38, m.row(0.265)),
-    ellipse(m.center, m.row(0.26), m.drawnWidth * 0.42, m.row(0.26)),
+    ellipse(m.center, m.row(0.735), m.drawnWidth * 0.36, m.row(0.235)),
+    ellipse(m.center, m.row(0.25), m.drawnWidth * 0.42, m.row(0.25)),
   ],
 
   '9': (m) => [

@@ -22,11 +22,9 @@ export const uppercase: Record<string, Fn> = {
   },
 
   B: (m) => {
-    const waist = m.capWaist // = lowerSplit(cap, r): 下ボウルを大きく
-    const rxU = m.drawnWidth * 0.82
-    const rxL = m.drawnWidth * 0.92
-    const upper = pen().arc(m.left, (m.capHeight + waist) / 2, rxU, (m.capHeight - waist) / 2, 90, -90).done()
-    const lower = pen().arc(m.left, waist / 2, rxL, waist / 2, 90, -90).done()
+    const waist = m.capWaist // √2 でボウル上下を分割 (下を大きく)
+    const upper = pen().arc(m.left, (m.capHeight + waist) / 2, m.drawnWidth * 0.44, (m.capHeight - waist) / 2, 90, -90).done()
+    const lower = pen().arc(m.left, waist / 2, m.drawnWidth * 0.56, waist / 2, 90, -90).done()
     return [line(m.left, m.base, m.left, m.capHeight), upper, lower]
   },
 
@@ -51,11 +49,14 @@ export const uppercase: Record<string, Fn> = {
     line(m.left, m.capWaist, m.col(0.82), m.capWaist),
   ],
 
-  G: (m) => [
-    pen().arc(m.center, m.capMid, m.drawnWidth / 2, m.capHeight / 2, 60, 300).done(),
-    line(m.center, m.capWaist, m.right, m.capWaist),
-    line(m.right, m.capWaist, m.right, m.capSilverLow),
-  ],
+  // ほぼ閉じたリング(上右に小さな開口) + 右端→中央のジョーを連結
+  G: (m) =>
+    [
+      pen()
+        .arc(m.center, m.capMid, m.drawnWidth / 2, m.capHeight / 2, 50, 360)
+        .lineTo(m.center, m.capMid)
+        .done(),
+    ],
 
   H: (m) => [
     line(m.left, m.base, m.left, m.capHeight),
@@ -110,30 +111,31 @@ export const uppercase: Record<string, Fn> = {
     const waist = m.capWaist
     return [
       line(m.left, m.base, m.left, m.capHeight),
-      pen().arc(m.left, (m.capHeight + waist) / 2, m.drawnWidth * 0.92, (m.capHeight - waist) / 2, 90, -90).done(),
+      pen().arc(m.left, (m.capHeight + waist) / 2, m.drawnWidth * 0.5, (m.capHeight - waist) / 2, 90, -90).done(),
     ]
   },
 
   Q: (m) => [
     ellipse(m.center, m.capMid, m.drawnWidth / 2, m.capHeight / 2),
-    line(m.col(0.55), m.row(0.35), m.col(0.98), m.row(-0.06)),
+    line(m.col(0.5), m.row(0.32), m.col(1.02), m.row(-0.08)),
   ],
 
   R: (m) => {
     const waist = m.capWaist
     return [
       line(m.left, m.base, m.left, m.capHeight),
-      pen().arc(m.left, (m.capHeight + waist) / 2, m.drawnWidth * 0.86, (m.capHeight - waist) / 2, 90, -90).done(),
+      pen().arc(m.left, (m.capHeight + waist) / 2, m.drawnWidth * 0.5, (m.capHeight - waist) / 2, 90, -90).done(),
       line(m.left, waist, m.right, m.base),
     ]
   },
 
+  // 上下の弧が (center,0.5cap) で接合。端点を 60°/−120° まで延ばし上右・下左へフレア
   S: (m) => {
     const ry = m.row(0.22)
     const rx = m.drawnWidth / 2
     return [
-      pen().arc(m.center, m.row(0.72), rx, ry, 90, 270).done(),
-      pen().arc(m.center, m.row(0.28), rx, ry, -90, 90).done(),
+      pen().arc(m.center, m.row(0.72), rx, ry, 60, 270).done(),
+      pen().arc(m.center, m.row(0.28), rx, ry, -120, 90).done(),
     ]
   },
 
