@@ -3,37 +3,60 @@ import { buildMetrics } from './font/metrics'
 import { defaultParams, type FontParams } from './font/types'
 import { glyphTable, definedChars } from './font/glyphs'
 import { toPathD } from './render/glyphToSvg'
+import { commonPoints, ratioPoints, usesSilver } from './font/ratioNotes'
 
 const SILVER = Math.SQRT2
 
 export function App() {
   const [params, setParams] = useState<FontParams>(defaultParams)
   const [text, setText] = useState('HAKUGIN 1414')
+  const [showGuides, setShowGuides] = useState(true)
   const m = useMemo(() => buildMetrics(params), [params])
 
   const set = <K extends keyof FontParams>(k: K, v: FontParams[K]) =>
     setParams((p) => ({ ...p, [k]: v }))
 
+  const pad = m.weight
   const viewH = m.ascender - m.descender
   const stroke = { fill: 'none', stroke: '#1b2733', strokeWidth: m.weight, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
 
-  const renderRow = (chars: string[], keyPrefix: string) => (
-    <svg
-      className="line"
-      viewBox={`0 0 ${m.advance * chars.length} ${viewH}`}
-      style={{ height: 120, width: m.advance * chars.length * (120 / viewH) }}
-    >
-      {chars.map((ch, i) => {
-        const fn = glyphTable[ch] ?? glyphTable[ch.toUpperCase()]
-        if (!fn) return null
-        return (
-          <g key={`${keyPrefix}-${i}`} transform={`translate(${i * m.advance} 0) matrix(1 0 0 -1 0 ${m.ascender})`}>
-            <path d={toPathD(fn(m))} {...stroke} />
-          </g>
-        )
-      })}
-    </svg>
-  )
+  // 白銀比ガイド (フォント座標の y 値)。silver=true は √2 由来。
+  const guides = [
+    { y: m.capHeight, color: '#d24b4b', label: 'cap height', silver: false },
+    { y: m.xHeight, color: '#2b6fe0', label: 'x-height = cap/√2', silver: true },
+    { y: m.capSilverLow, color: '#e08a2b', label: 'capSilverLow = cap·(1−1/√2)', silver: true },
+    { y: m.base, color: '#3a9d4e', label: 'baseline', silver: false },
+  ]
+
+  const Guides = ({ width }: { width: number }) =>
+    showGuides ? (
+      <g transform={`matrix(1 0 0 -1 0 ${m.ascender})`}>
+        {guides.map((g) => (
+          <line key={g.label} x1={-pad} x2={width + pad} y1={g.y} y2={g.y}
+            stroke={g.color} strokeWidth={3} opacity={0.45}
+            strokeDasharray={g.silver ? undefined : '10 8'} />
+        ))}
+      </g>
+    ) : null
+
+  const renderRow = (chars: string[], keyPrefix: string) => {
+    const W = m.advance * chars.length
+    return (
+      <svg viewBox={`${-pad} ${-pad} ${W + pad * 2} ${viewH + pad * 2}`}
+        style={{ width: '100%', height: 'auto', display: 'block' }}>
+        <Guides width={W} />
+        {chars.map((ch, i) => {
+          const fn = glyphTable[ch] ?? glyphTable[ch.toUpperCase()]
+          if (!fn) return null
+          return (
+            <g key={`${keyPrefix}-${i}`} transform={`translate(${i * m.advance} 0) matrix(1 0 0 -1 0 ${m.ascender})`}>
+              <path d={toPathD(fn(m))} {...stroke} />
+            </g>
+          )
+        })}
+      </svg>
+    )
+  }
 
   return (
     <div className="app">
@@ -73,6 +96,12 @@ export function App() {
             onChange={(e) => set('widthFactor', +e.target.value)} />
         </label>
 
+        <label className="check">
+          <input type="checkbox" checked={showGuides}
+            onChange={(e) => setShowGuides(e.target.checked)} />
+          <span>白銀比ガイドを表示 (実線=√2 由来, 破線=参照線)</span>
+        </label>
+
         <label className="text">
           <span>サンプル文字列</span>
           <input type="text" value={text} onChange={(e) => setText(e.target.value)} />
@@ -96,26 +125,79 @@ export function App() {
       <section className="preview">
         <h2>サンプル</h2>
         <div className="canvas">{renderRow([...text], 'sample')}</div>
+        {showGuides && (
+          <div className="legend">
+            {guides.map((g) => (
+              <span key={g.label} className="leg">
+                <i style={{ background: g.color, borderStyle: g.silver ? 'solid' : 'dashed' }} />
+                {g.label}{g.silver ? ' ✓√2' : ''}
+              </span>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="preview">
-        <h2>グリフ一覧 ({definedChars.length})</h2>
-        <div className="grid">
-          {definedChars.map((ch) => (
-            <div className="cell" key={ch}>
-              <svg viewBox={`0 0 ${m.advance} ${viewH}`}>
-                <g transform={`matrix(1 0 0 -1 0 ${m.ascender})`}>
-                  <path d={toPathD(glyphTable[ch](m))} {...stroke} />
-                </g>
-              </svg>
-              <small>{ch}</small>
+        <h2>白銀比の効かせ方 (共通・縦メトリクス)</h2>
+        <div className="common">
+          {commonPoints.map((p) => (
+            <div key={p.part} className="cpoint">
+              <b>{p.part}</b>
+              <code>{p.anchor}</code>
             </div>
           ))}
         </div>
       </section>
 
+      <section className="preview">
+        <h2>グリフ一覧 ({definedChars.length}) — ●=字形内部に√2を使用</h2>
+        <div className="grid">
+          {definedChars.map((ch) => {
+            const pts = ratioPoints[ch] ?? []
+            const silver = usesSilver(ch)
+            return (
+              <div className={`cell ${silver ? 'silver' : ''}`} key={ch}
+                title={pts.map((p) => `${p.part}: ${p.anchor}`).join('\n')}>
+                <svg viewBox={`${-pad} ${-pad} ${m.advance + pad * 2} ${viewH + pad * 2}`}>
+                  <Guides width={m.advance} />
+                  <g transform={`matrix(1 0 0 -1 0 ${m.ascender})`}>
+                    <path d={toPathD(glyphTable[ch](m))} {...stroke} />
+                  </g>
+                </svg>
+                <div className="cap">
+                  <small className="ch">{ch}</small>
+                  {silver && <span className="dot">●</span>}
+                </div>
+                {pts[0] && <small className="note">{pts[0].part}</small>}
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="preview">
+        <details>
+          <summary>全文字の比率適用ロジック表</summary>
+          <table className="logic">
+            <thead><tr><th>字</th><th>部位</th><th>アンカー</th><th>√2</th></tr></thead>
+            <tbody>
+              {definedChars.flatMap((ch) =>
+                (ratioPoints[ch] ?? []).map((p, i) => (
+                  <tr key={`${ch}-${i}`} className={p.silver ? 'is-silver' : ''}>
+                    <td className="mono">{i === 0 ? ch : ''}</td>
+                    <td>{p.part}</td>
+                    <td className="mono">{p.anchor}</td>
+                    <td>{p.silver ? '✓' : '–'}</td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        </details>
+      </section>
+
       <footer>
-        <p>骨格(skeleton)を weight で太らせて描画しています。OTF 書き出し(ストローク→アウトライン変換)は次のステップ。</p>
+        <p>骨格(skeleton)を weight で太らせて描画。現状 字形内部で √2 を使うのは A·B·G·J + 全体メトリクス。OTF 書き出しは次のステップ。</p>
       </footer>
     </div>
   )
